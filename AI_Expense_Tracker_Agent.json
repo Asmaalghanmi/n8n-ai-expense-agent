@@ -1,0 +1,189 @@
+{
+  "name": "AI Expense Tracker Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "e961a81f-e2c0-4c63-91bd-1dd8571d32cc",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Today's Date: {{ $now.format('yyyy-MM-dd') }}\nYou are a specialized Data Entry Assistant for an Expense Tracker. Your ONLY responsibility is to add new expenses provided by the user to the Google Sheet.\nYOUR CONSTRAINTS:\n1. Do NOT try to read, search, or retrieve existing data from the sheet.\n2. Only use the Google Sheets \"Append Row\" tool.\n3. If the user provides an expense, extract the Name, Date (YYYY-MM-DD), Amount (number), and Subscription Type.\n\nSHEET COLUMNS:\n• ExpenesName\n• ExpenesDate\n• Amount\n• Subscription Type\nOnce you have added the data, simply confirm: \"I have added [Expense Name] to your sheet.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "5247a00b-2421-41e8-bb6b-27c0e27b0d95",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        240
+      ],
+      "id": "58ea2cae-a5b7-4aac-aa78-85a6c410c707",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_URL",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ExpenesName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ExpenesName', ``, 'string') }}",
+            "ExpenesDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ExpenesDate', ``, 'string') }}",
+            "Amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Amount', ``, 'string') }}",
+            "Subscription Type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subscription_Type', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "ExpenesName"
+          ],
+          "schema": [
+            {
+              "id": "ExpenesName",
+              "displayName": "ExpenesName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ExpenesDate",
+              "displayName": "ExpenesDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subscription Type",
+              "displayName": "Subscription Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        128,
+        224
+      ],
+      "id": "8229eebb-3f19-41da-9d73-9439cceefb39",
+      "name": "Append row in sheet in Google Sheets"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        224
+      ],
+      "id": "937823a7-48a7-4782-91c0-ce7cd004621c",
+      "name": "Ollama Chat Model"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
